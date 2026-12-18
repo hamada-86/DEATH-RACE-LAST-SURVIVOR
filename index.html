@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10151c">
+<title>DEATH RACE: LAST SURVIVOR</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10151c;color:#fff;font-family:Arial,sans-serif;touch-action:none}canvas{display:block}#hud{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;text-shadow:0 2px 4px #000;font-weight:bold} .panel{background:#101820cc;border:1px solid #65717d;border-radius:10px;padding:9px 12px;font-size:14px}#health{color:#ffb04d}#message{position:fixed;top:26%;left:50%;transform:translateX(-50%);text-align:center;width:90%;text-shadow:0 3px 8px #000}#message h1{font-size:clamp(24px,6vw,44px);margin:0 0 8px;color:#ff4b32}#message p{margin:5px;font-size:14px}button{border:1px solid #a9b3bd;background:#202c37eF;color:white;border-radius:12px;padding:12px 17px;font-weight:bold;font-size:15px}#start{background:#b9271d;border:0;margin-top:12px}#controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none} .cluster{display:flex;gap:10px;pointer-events:auto}.control{width:64px;height:64px;border-radius:50%;background:#1b2736dd;font-size:24px;touch-action:none;user-select:none}.pedal{width:72px;height:72px;border-radius:18px;font-size:15px}#hint{position:fixed;bottom:7px;left:50%;transform:translateX(-50%);font-size:10px;color:#ccd2d8;white-space:nowrap;pointer-events:none}@media(min-width:800px){#controls{opacity:.8}.control{width:58px;height:58px}}
+</style>
+</head>
+<body>
+<div id="hud"><div class="panel">السرعة: <span id="speed">0</span> كم/س</div><div class="panel">المركبة: <span id="health">100%</span></div><div class="panel">اللفة: <span id="lap">1</span></div></div>
+<div id="message"><h1>DEATH RACE</h1><p>LAST SURVIVOR</p><p>ابقَ على الحلبة… واهزم المنافسين!</p><button id="start">ابدأ السباق</button></div>
+<div id="controls"><div class="cluster"><button class="control" id="left">◀</button><button class="control" id="right">▶</button></div><div class="cluster"><button class="control pedal" id="brake">فرامل</button><button class="control pedal" id="gas">بنزين</button></div></div>
+<div id="hint">الكمبيوتر: الأسهم أو WASD — الهاتف: أزرار التحكم</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x89939b);scene.fog=new THREE.Fog(0x89939b,75,230);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdceaff,0x51402c,2));
+const sun=new THREE.DirectionalLight(0xffe0b2,2.3);sun.position.set(-35,60,25);sun.castShadow=true;scene.add(sun);
+const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(0x77736a));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+const track=new THREE.Mesh(new THREE.RingGeometry(25,43,96),mat(0x292d32));track.rotation.x=-Math.PI/2;track.position.y=.02;track.receiveShadow=true;scene.add(track);
+const inner=new THREE.Mesh(new THREE.CircleGeometry(25,96),mat(0x66645b));inner.rotation.x=-Math.PI/2;inner.position.y=.01;scene.add(inner);
+const outerLine=new THREE.Mesh(new THREE.RingGeometry(43,44,96),mat(0xe0d4ad));outerLine.rotation.x=-Math.PI/2;outerLine.position.y=.08;scene.add(outerLine);
+const innerLine=new THREE.Mesh(new THREE.RingGeometry(24.7,25.2,96),mat(0xe0d4ad));innerLine.rotation.x=-Math.PI/2;innerLine.position.y=.08;scene.add(innerLine);
+function box(w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+for(let i=0;i<32;i++){let a=i/32*Math.PI*2;box(2,5,2, i%4===0?0x9b382b:0x4b5359,Math.cos(a)*51,2.5,Math.sin(a)*51)}
+for(let i=0;i<12;i++){let a=i/12*Math.PI*2;box(5,1.4,1.2,0x6e777c,Math.cos(a)*23,.7,Math.sin(a)*23)}
+// Industrial towers and lights
+for(let i=0;i<8;i++){let a=i/8*Math.PI*2,x=Math.cos(a)*68,z=Math.sin(a)*68;box(5,15,5,0x454b50,x,7.5,z);box(7,.6,7,0xc34a2e,x,15.3,z)}
+// striped barriers
+for(let i=0;i<24;i++){let a=i/24*Math.PI*2;let b=box(2.8,1.1,.8, i%2?0xd6c9a6:0xb33a2c,Math.cos(a)*45,0.6,Math.sin(a)*45);b.rotation.y=-a}
+function makeCar(color){let g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(2.5,.75,4.4),mat(color,.45));body.position.y=.85;body.castShadow=true;g.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,.8,2),mat(0x18232b,.3));cabin.position.set(0,1.55,-.25);cabin.castShadow=true;g.add(cabin);const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.65,.22,.3),mat(0x33383c));bumper.position.set(0,.55,2.2);g.add(bumper);for(let x of [-1.28,1.28])for(let z of [-1.35,1.35]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,12),mat(0x111111));w.rotation.z=Math.PI/2;w.position.set(x,.48,z);g.add(w)}return g}
+const player=makeCar(0xb72c20);player.position.set(0,0,34);scene.add(player);
+const rivals=[];for(let i=0;i<4;i++){let c=makeCar([0x245b91,0xb6a52b,0x4d7549,0x777777][i]);scene.add(c);rivals.push({mesh:c,a:i/4*Math.PI*2+.3,r:34+i%2*5,v:.19+i*.018})}
+let speed=0,steer=0,health=100,started=false,lap=1,angle=0;const keys={};const held={left:false,right:false,gas:false,brake:false};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function bind(id,key){let el=document.getElementById(id);const on= e=>{e.preventDefault();held[key]=true};const off=e=>{e.preventDefault();held[key]=false};el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off))}
+bind('left','left');bind('right','right');bind('gas','gas');bind('brake','brake');
+document.getElementById('start').onclick=()=>{started=true;document.getElementById('message').style.display='none'};
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
+if(started){let gas=held.gas||keys.w||keys.arrowup,br=held.brake||keys.s||keys.arrowdown,L=held.left||keys.a||keys.arrowleft,R=held.right||keys.d||keys.arrowright;
+speed+=(gas?.34:0)-(br?.55:0)-(!gas&&!br?.09:0);speed=THREE.MathUtils.clamp(speed,-5,19);
+let turn=(L?1:0)-(R?1:0);player.rotation.y+=turn*dt*(.8+Math.abs(speed)*.055)*(speed<0?-1:1);
+player.position.x+=Math.sin(player.rotation.y)*speed*dt;player.position.z+=Math.cos(player.rotation.y)*speed*dt;
+let radius=Math.hypot(player.position.x,player.position.z);if(radius>44||radius<23){health=Math.max(0,health-.14);speed*=.985}else health=Math.min(100,health+.018);
+document.getElementById('speed').textContent=Math.round(Math.abs(speed)*9);document.getElementById('health').textContent=Math.round(health)+'%';
+for(let r of rivals){r.a+=r.v*dt;r.mesh.position.set(Math.sin(r.a)*r.r,0,Math.cos(r.a)*r.r);r.mesh.rotation.y=r.a}
+if(health<=0){started=false;document.getElementById('message').style.display='block';document.querySelector('#message h1').textContent='انتهى السباق';document.querySelector('#message p').textContent='حاول مرة أخرى';document.getElementById('start').textContent='إعادة السباق';health=100;speed=0}
+}
+let offset=new THREE.Vector3(Math.sin(player.rotation.y)*-11,7,Math.cos(player.rotation.y)*-11);let target=player.position.clone().add(offset);camera.position.lerp(target,.09);camera.lookAt(player.position.x,player.position.y+1,player.position.z);
+renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
